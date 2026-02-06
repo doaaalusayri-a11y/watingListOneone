@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>وان وان - Waiting List</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+<style>
+    /* ===== Reset & Font ===== */
+    * {margin:0; padding:0; box-sizing:border-box; font-family:'Cairo', sans-serif;}
+    body {
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        min-height:100vh;
+        background: linear-gradient(135deg, #FFC0CB, #FFD700);
+        animation: bgFade 6s infinite alternate;
+    }
+
+    @keyframes bgFade {
+        0%{background: linear-gradient(135deg, #FFC0CB, #FFD700);}
+        50%{background: linear-gradient(135deg, #FF69B4, #FFA500);}
+        100%{background: linear-gradient(135deg, #FFC0CB, #FFD700);}
+    }
+
+    .container {
+        background: rgba(255,255,255,0.95);
+        padding:40px 30px;
+        border-radius:25px;
+        box-shadow:0 15px 30px rgba(0,0,0,0.2);
+        width: 90%;
+        max-width:500px;
+        text-align:center;
+        animation: fadeInUp 1s ease forwards;
+        position: relative;
+    }
+
+    @keyframes fadeInUp {
+        0% {opacity:0; transform:translateY(50px);}
+        100% {opacity:1; transform:translateY(0);}
+    }
+
+    h1 {
+        font-size:2.2rem;
+        color:#D63384;
+        margin-bottom:20px;
+        animation: titleBounce 1.5s infinite alternate;
+    }
+
+    @keyframes titleBounce {
+        0%{transform:translateY(0);}
+        100%{transform:translateY(-10px);}
+    }
+
+    form {
+        display:flex;
+        flex-direction:column;
+        gap:15px;
+    }
+
+    input, textarea {
+        padding:15px;
+        border:2px solid #D63384;
+        border-radius:12px;
+        outline:none;
+        font-size:1rem;
+        transition: all 0.3s ease;
+        transform: scale(1);
+    }
+
+    input:focus, textarea:focus {
+        border-color:#FF1493;
+        box-shadow:0 0 15px rgba(255,20,147,0.6);
+        transform: scale(1.05) rotateZ(-1deg);
+        animation: inputBounce 0.5s;
+    }
+
+    @keyframes inputBounce {
+        0%{transform: scale(1);}
+        50%{transform: scale(1.08) rotateZ(2deg);}
+        100%{transform: scale(1.05) rotateZ(-1deg);}
+    }
+
+    button {
+        padding:15px;
+        background:#D63384;
+        color:white;
+        font-weight:bold;
+        border:none;
+        border-radius:15px;
+        cursor:pointer;
+        font-size:1rem;
+        transition: all 0.3s ease;
+        animation: buttonFloat 2s infinite alternate;
+    }
+
+    @keyframes buttonFloat {
+        0%{transform: translateY(0);}
+        100%{transform: translateY(-5px);}
+    }
+
+    button:hover {
+        background:#FF1493;
+        transform: scale(1.1) rotateZ(-2deg);
+        box-shadow: 0 5px 20px rgba(255,20,147,0.6);
+    }
+
+    .ticket {
+        position: fixed;
+        top:50%;
+        left:50%;
+        transform: translate(-50%, -50%) scale(0);
+        background: #fff0f5;
+        border: 3px dashed #D63384;
+        border-radius:20px;
+        padding:30px 20px;
+        text-align:center;
+        width: 320px;
+        z-index: 100;
+        animation: showTicket 0.8s forwards;
+    }
+
+    @keyframes showTicket {
+        0%{transform: translate(-50%, -50%) scale(0);}
+        60%{transform: translate(-50%, -50%) scale(1.05);}
+        100%{transform: translate(-50%, -50%) scale(1);}
+    }
+
+    .ticket h2 {
+        color:#D63384;
+        margin-bottom:10px;
+        font-size:1.5rem;
+    }
+
+    .ticket p {
+        font-size:1rem;
+        margin:5px 0;
+    }
+
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>وان وان - ميكب واكسسوارات</h1>
+    <form id="waitlistForm">
+        <input type="text" id="name" placeholder="الاسم" required>
+        <input type="tel" id="phone" placeholder="رقم التلفون" required>
+        <input type="text" id="address" placeholder="العنوان">
+        <textarea id="suggestions" placeholder="اقتراحات للافتتاح" rows="3"></textarea>
+        <button type="submit">سجل الآن</button>
+    </form>
+</div>
+
+<!-- QR Code Library -->
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
+<script>
+    let userCounter = 1;
+
+    document.getElementById('waitlistForm').addEventListener('submit', function(e){
+        e.preventDefault();
+
+        const name = document.getElementById('name').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+        const address = document.getElementById('address').value.trim();
+        const suggestions = document.getElementById('suggestions').value.trim();
+
+        if(!name || !phone) {
+            alert('الاسم ورقم التلفون مطلوبين');
+            return;
+        }
+
+        const userCode = "WANWAN-" + String(userCounter).padStart(4,'0');
+        const ticketDiv = document.createElement('div');
+        ticketDiv.classList.add('ticket');
+
+        ticketDiv.innerHTML = `
+            <h2>🎉 تذكرتك لحضور الافتتاح 🎉</h2>
+            <p><strong>الاسم:</strong> ${name}</p>
+            <p><strong>رقم العميل:</strong> ${userCounter}</p>
+            <p><strong>الكود الخاص بك:</strong> ${userCode}</p>
+            <canvas id="qrcode-${userCounter}"></canvas>
+            <p style="color:red; font-weight:bold;">انتبه يجب أن تاخذ اسكرين شوت للتذكرة الخاصة بك!</p>
+        `;
+
+        document.body.appendChild(ticketDiv);
+
+        QRCode.toCanvas(document.getElementById(`qrcode-${userCounter}`), userCode, { width: 150 }, function (error) {
+            if(error) console.error(error);
+        });
+
+        userCounter++;
+
+        // إزالة التذكرة بعد 15 ثانية
+        setTimeout(()=>{
+            ticketDiv.remove();
+        },15000);
+
+        // إعادة تعيين الفورم
+        this.reset();
+    });
+</script>
+
+</body>
+</html>
